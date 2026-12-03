@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.5 English Vocabulary Flashcards</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --bg-color: #ecf0f1;
+            --card-front-bg: #ffffff;
+            --card-back-bg: #f8f9fa;
+            --text-main: #333333;
+            --text-light: #7f8c8d;
+            --accent-color: #e74c3c;
+            --green-color: #27ae60;
+            --orange-color: #d35400;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            font-size: 26px;
+        }
+
+        .header p {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* 卡片容器設定 */
+        .card-container {
+            perspective: 1500px;
+            height: 380px;
+            cursor: pointer;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+            border-radius: 12px;
+        }
+
+        .card-container.is-flipped .card {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto; /* 內容過多時可滾動 */
+        }
+
+        /* 正面設計 */
+        .card-front {
+            background-color: var(--card-front-bg);
+            border-top: 6px solid var(--secondary-color);
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .word-title {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 10px 0;
+            text-transform: capitalize;
+        }
+
+        .pos-tag {
+            font-size: 14px;
+            color: var(--accent-color);
+            background-color: #fdf2f2;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .meaning {
+            font-size: 18px;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .pronounce-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pronounce-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .flip-hint {
+            position: absolute;
+            bottom: 15px;
+            font-size: 12px;
+            color: #bdc3c7;
+        }
+
+        /* 背面設計 */
+        .card-back {
+            background-color: var(--card-back-bg);
+            transform: rotateY(180deg);
+            border: 2px solid var(--secondary-color);
+            text-align: left;
+            justify-content: flex-start;
+            font-size: 13.5px;
+        }
+
+        .back-word {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin-top: 0;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+
+        .info-section {
+            margin-bottom: 10px;
+        }
+
+        .label {
+            font-weight: bold;
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+            display: inline-block;
+            margin-bottom: 4px;
+        }
+
+        .label-ext { background-color: #8e44ad; }
+        .label-anto { background-color: var(--accent-color); }
+        .label-ex { background-color: var(--green-color); }
+        .label-spell { background-color: var(--orange-color); }
+        .label-coll { background-color: #16a085; }
+
+        .content-text {
+            color: #34495e;
+            margin: 0;
+            padding-left: 5px;
+        }
+        
+        .en-text { color: #2c3e50; font-style: italic; }
+        .zh-text { color: #7f8c8d; font-size: 12.5px; }
+
+        /* 隱藏原本的音頻元素 */
+        audio { display: none; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>📚 S.5 English Vocabulary Flashcards</h1>
+        <p>點擊卡片翻面查看詳細資訊 (點擊 🔊 收聽發音)</p>
+    </div>
+
+    <div class="grid-container" id="flashcard-container">
+        <!-- 卡片將由 JavaScript 自動生成 -->
+    </div>
+
+    <script>
+        // 單字資料庫
+        const vocabularyData = [
+            {
+                word: "episodes",
+                pos: "n. (plural)",
+                meaning: "(電視劇的) 集；(一系列事件中的) 插曲",
+                extension: "<strong>episode</strong> (單數) / <strong>episodic</strong> (adj. 斷續的/分集的)",
+                extExample: "The novel is an <strong>episodic</strong> account of his life. (這部小說是關於他生活的片段式記錄。)",
+                antonym: "entirety (整體), whole (全部)",
+                example: "I binge-watched all the <strong>episodes</strong> of that new drama last night.<br><span class='zh-text'>我昨晚一口氣看完了那部新劇的所有集數。</span>",
+                spellingTip: "注意中間是 <strong>s</strong>o，不要拼成 episo<strong>d</strong>es (有些人會把 d 和 s 搞混)；結尾是 -odes。",
+                collocation: "a new <strong>episode</strong> (新的一集) / an <strong>episode</strong> of (一集...)"
+            },
+            {
+                word: "finance department",
+                pos: "n. phr.",
+                meaning: "財務部；會計部",
+                extension: "<strong>financial</strong> (adj. 財務的) / <strong>financier</strong> (n. 金融家)",
+                extExample: "He is facing <strong>financial</strong> difficulties. (他正面臨財務困難。)",
+                antonym: "N/A",
+                example: "Please submit your receipts to the <strong>finance department</strong> for reimbursement.<br><span class='zh-text'>請將您的收據提交給財務部以進行報銷。</span>",
+                spellingTip: "finance 中間是 <strong>i</strong>，不要拼成 fanance；department 中間是 <strong>a</strong>r，不要拼成 dep<strong>e</strong>rtment。",
+                collocation: "head of the <strong>finance department</strong> (財務部主管)"
+            },
+            {
+                word: "main dishes",
+                pos: "n. phr. (plural)",
+                meaning: "主菜 (複數)",
+                extension: "<strong>main course</strong> (主菜 - 同義詞) / <strong>side dish</strong> (配菜)",
+                extExample: "We ordered a steak as our <strong>main course</strong>. (我們點了一份牛排作為主菜。)",
+                antonym: "appetizer (開胃菜), dessert (甜點)",
+                example: "The restaurant offers a variety of delicious <strong>main dishes</strong>, including seafood and pasta.<br><span class='zh-text'>這家餐廳提供各種美味的主菜，包括海鮮和義大利麵。</span>",
+                spellingTip: "dishes 複數加 <strong>-es</strong> (因為字尾是 sh)，不要只加 s (dishs ❌)。",
+                collocation: "order a <strong>main dish</strong> (點主菜) / a vegetarian <strong>main dish</strong> (素食主菜)"
+            },
+            {
+                word: "option",
+                pos: "n.",
+                meaning: "選項；選擇",
+                extension: "<strong>optional</strong> (adj. 可選的) / <strong>opt</strong> (v. 選擇，常接 for)",
+                extExample: "Attendance at the meeting is <strong>optional</strong>. (出席會議是可選的/非強制的。)",
+                antonym: "obligation (義務), requirement (要求)",
+                example: "You have two <strong>options</strong>: stay here or leave with me.<br><span class='zh-text'>你有兩個選擇：留在這裡，或者跟我走。</span>",
+                spellingTip: "結尾是 <strong>-tion</strong> (發音 /ʃən/)，不要拼成 -sion 或 -shon。",
+                collocation: "keep your <strong>options</strong> open (保留選擇權) / explore other <strong>options</strong> (探索其他選項)"
+            },
+            {
+                word: "tabloid story",
+                pos: "n. phr.",
+                meaning: "小報故事；八卦新聞",
+                extension: "<strong>tabloid</strong> (n. 小報) / <strong>broadsheet</strong> (n. 大報/質報)",
+                extExample: "The <strong>tabloid</strong> press is known for sensationalism. (小報媒體以報導聳人聽聞的新聞而聞名。)",
+                antonym: "serious news (嚴肅新聞), broadsheet (大報)",
+                example: "Don't believe everything you read in a <strong>tabloid story</strong>; they often exaggerate.<br><span class='zh-text'>不要相信你在八卦新聞中看到的一切；它們經常誇大其詞。</span>",
+                spellingTip: "tabloid 結尾是 <strong>-oid</strong>，不要拼成 -oyed；story 複數是 stories (y 去 i 加 es)。",
+                collocation: "tabloid journalism (小報新聞業) / a sensational <strong>tabloid story</strong> (聳動的八卦報導)"
+            },
+            {
+                word: "flood",
+                pos: "n. / v.",
+                meaning: "(n.) 洪水；水災 / (v.) 淹沒；湧入",
+                extension: "<strong>flooding</strong> (n. 泛濫) / <strong>flash flood</strong> (山洪暴發)",
+                extExample: "The heavy rain caused severe <strong>flooding</strong> in the city. (大雨導致該市嚴重水患。)",
+                antonym: "drought (乾旱) - 作為名詞時 / trickle (滴流) - 作為動詞時",
+                example: "When the dam broke, the water began to <strong>flood</strong> the village.<br><span class='zh-text'>當水壩決堤時，水開始淹沒村莊。</span>",
+                spellingTip: "雙 <strong>o</strong>，不要拼成 flud。過去式/過去分詞直接加 ed (flooded)。",
+                collocation: "be <strong>flooded</strong> with (充滿/湧入...) / a <strong>flood</strong> of (大量的...)"
+            },
+            {
+                word: "offend people",
+                pos: "v. phr.",
+                meaning: "得罪人；冒犯他人",
+                extension: "<strong>offensive</strong> (adj. 冒犯的) / <strong>offense</strong> (n. 罪行/冒犯)",
+                extExample: "His jokes are highly <strong>offensive</strong> to women. (他的笑話對女性極具冒犯性。)",
+                antonym: "please (取悅), delight (使高興)",
+                example: "He didn't mean to <strong>offend people</strong> with his comment, but it came out wrong.<br><span class='zh-text'>他無意用他的評論冒犯他人，但話說出來就變調了。</span>",
+                spellingTip: "雙 <strong>f</strong> (of-fend)；字尾是 -end，不要拼成 offand。",
+                collocation: "<strong>offend</strong> someone's sensibilities (冒犯某人的感受) / easily <strong>offended</strong> (容易生氣的)"
+            },
+            {
+                word: "overtime pay",
+                pos: "n. phr.",
+                meaning: "加班費",
+                extension: "<strong>work overtime</strong> (加班 - 動詞片語) / <strong>time and a half</strong> (1.5倍加班費)",
+                extExample: "I have to <strong>work overtime</strong> this week to finish the project. (我這週必須加班來完成專案。)",
+                antonym: "regular pay (正常工資)",
+                example: "Employees are entitled to <strong>overtime pay</strong> when they work more than 40 hours a week.<br><span class='zh-text'>員工每週工作超過40小時有權獲得加班費。</span>",
+                spellingTip: "overtime 是一個字，不要分開寫成 over time (over time 意思是「隨著時間的推移」)；pay 是單數。",
+                collocation: "claim <strong>overtime pay</strong> (申請加班費) / generous <strong>overtime pay</strong> (優渥的加班費)"
+            },
+            {
+                word: "competitive spirit",
+                pos: "n. phr.",
+                meaning: "競爭精神；好勝心",
+                extension: "<strong>competition</strong> (n. 競爭) / <strong>competitor</strong> (n. 競爭者) / <strong>competitively</strong> (adv.)",
+                extExample: "She plays tennis very <strong>competitively</strong>. (她打網球非常有競爭意識。)",
+                antonym: "cooperative spirit (合作精神), apathy (冷漠)",
+                example: "The coach praised the team's <strong>competitive spirit</strong> despite the loss.<br><span class='zh-text'>儘管輸了比賽，教練仍讚揚了球隊的競爭精神。</span>",
+                spellingTip: "compet<strong>i</strong>tive (中間是 i 不是 e)；結尾是 -tive，不要拼成 -tiv。",
+                collocation: "fierce <strong>competitive spirit</strong> (強烈的競爭精神) / foster a <strong>competitive spirit</strong> (培養競爭精神)"
+            },
+            {
+                word: "absurd",
+                pos: "adj.",
+                meaning: "荒謬的；荒唐的",
+                extension: "<strong>absurdity</strong> (n. 荒謬) / <strong>absurdly</strong> (adv. 荒謬地)",
+                extExample: "The <strong>absurdity</strong> of the situation made everyone laugh. (情況的荒謬讓大家都笑了。)",
+                antonym: "reasonable (合理的), sensible (明智的)",
+                example: "It's <strong>absurd</strong> to expect a beginner to win the championship.<br><span class='zh-text'>期望一個初學者贏得冠軍是荒謬的。</span>",
+                spellingTip: "注意中間是 <strong>s</strong>urd，不要拼成 absord (常與 absorb 搞混)；結尾是 -d。",
+                collocation: "an <strong>absurd</strong> idea (荒謬的想法) / utterly <strong>absurd</strong> (極度荒謬)"
+            },
+            {
+                word: "recipe",
+                pos: "n.",
+                meaning: "食譜",
+                extension: "<strong>recipe for disaster</strong> (注定失敗的計畫/災難的根源 - 延伸義)",
+                extExample: "Mixing alcohol and driving is a <strong>recipe for disaster</strong>. (酒後開車是災難的根源。)",
+                antonym: "N/A",
+                example: "Follow the <strong>recipe</strong> carefully if you want the cake to rise properly.<br><span class='zh-text'>如果你希望蛋糕能發起來，請仔細按照食譜操作。</span>",
+                spellingTip: "非常容易錯！是 rec<strong>i</strong>pe (中間是 i)，不是 rec<strong>e</strong>ipe。發音 /ˈres.ɪ.pi/ 結尾有 /i/ 的音。",
+                collocation: "follow a <strong>recipe</strong> (照著食譜做) / a secret <strong>recipe</strong> (秘方)"
+            },
+            {
+                word: "1st runner-up",
+                pos: "n.",
+                meaning: "亞軍",
+                extension: "<strong>runner-up</strong> (複數為 <strong>runners-up</strong>) / <strong>champion</strong> (冠軍)",
+                extExample: "There were several <strong>runners-up</strong> in the competition. (比賽中有幾位亞軍/亞軍得主。)",
+                antonym: "champion (冠軍), winner (優勝者)",
+                example: "She was the <strong>1st runner-up</strong> in the national singing contest.<br><span class='zh-text'>她是全國歌唱比賽的亞軍。</span>",
+                spellingTip: "複數要加在 runner 上 (<strong>runners</strong>-up)，不要寫成 runner-ups；up 前面有連字號。",
+                collocation: "finish as <strong>1st runner-up</strong> (獲得亞軍) / the <strong>runner-up</strong> trophy (亞軍獎盃)"
+            },
+            {
+                word: "oven",
+                pos: "n.",
+                meaning: "烤箱",
+                extension: "<strong>microwave oven</strong> (微波爐) / <strong>toaster oven</strong> (小烤箱)",
+                extExample: "I reheated the pizza in the <strong>microwave oven</strong>. (我用微波爐加熱了披薩。)",
+                antonym: "N/A",
+                example: "Preheat the <strong>oven</strong> to 180 degrees Celsius before baking.<br><span class='zh-text'>烘烤前將烤箱預熱至攝氏180度。</span>",
+                spellingTip: "結尾是 <strong>-en</strong>，發音為 /ˈʌv.ən/。不要拼成 ovem 或 ofen。注意 o 的發音是短音 /ʌ/ 不是 /oʊ/。",
+                collocation: "put something in the <strong>oven</strong> (把某物放進烤箱) / a hot <strong>oven</strong> (熱烤箱)"
+            },
+            {
+                word: "crunch",
+                pos: "adj. (備註: 原表詞性有誤，此字通常為 n. 或 v.，當形容詞多為 crunchy 脆的)",
+                meaning: "脆的 (此處指食物口感)",
+                extension: "<strong>crunchy</strong> (adj. 脆的，更常見的形容詞形式) / <strong>crunch</strong> (n. 嘎吱聲 / v. 嘎吱作響)",
+                extExample: "I love the <strong>crunchy</strong> texture of fresh apples. (我喜歡新鮮蘋果脆脆的口感。)",
+                antonym: "soft (軟的), soggy (濕軟的)",
+                example: "The <strong>crunch</strong> of the potato chips was so loud it disturbed the class.<br><span class='zh-text'>洋芋片咬下去的清脆聲太大，打擾了上課。</span>",
+                spellingTip: "結尾是 <strong>-ch</strong> (發音 /tʃ/)，不要拼成 crunsh 或 crunk。如果是形容詞，通常是加 y 變成 crunchy。",
+                collocation: "<strong>crunch</strong> time (關鍵時刻/緊要關頭 - 延伸義) / a loud <strong>crunch</strong> (巨大的嘎吱聲)"
+            },
+            {
+                word: "chili",
+                pos: "n.",
+                meaning: "辣椒",
+                extension: "<strong>chili pepper</strong> (辣椒) / <strong>chili sauce</strong> (辣椒醬) / <strong>chili con carne</strong> (辣肉醬)",
+                extExample: "Would you like some <strong>chili sauce</strong> with your meal? (你的餐點需要來點辣椒醬嗎？)",
+                antonym: "N/A",
+                example: "He added too much <strong>chili</strong> to the soup, making it unbearable to eat.<br><span class='zh-text'>他在湯裡加了太多辣椒，導致湯辣得無法入口。</span>",
+                spellingTip: "有兩種常見拼法：<strong>chili</strong> (美式) 或 <strong>chilli</strong> (英式)。注意結尾是 i，不要拼成 chile (雖然也是辣椒，但多指特定的智利辣椒) 或 chily。",
+                collocation: "hot <strong>chili</strong> (辣辣椒) / <strong>chili</strong> powder (辣椒粉)"
+            },
+            {
+                word: "peanut oil",
+                pos: "n.",
+                meaning: "花生油",
+                extension: "<strong>olive oil</strong> (橄欖油) / <strong>vegetable oil</strong> (植物油) / <strong>peanut</strong> (花生)",
+                extExample: "She is allergic to <strong>peanuts</strong>, so we must avoid using <strong>peanut oil</strong>. (她對花生過敏，所以我們必須避免使用花生油。)",
+                antonym: "N/A (其他種類的油)",
+                example: "Stir-frying with <strong>peanut oil</strong> gives the dish a distinct, nutty aroma.<br><span class='zh-text'>用花生油炒菜會給菜餚帶來一種獨特的堅果香氣。</span>",
+                spellingTip: "pea<strong>n</strong>ut (中間有 n)，不要拼成 peanet 或 penut；oil 是 o-i-l，不要拼成 oli。",
+                collocation: "pure <strong>peanut oil</strong> (純花生油) / cook with <strong>peanut oil</strong> (用花生油烹飪)"
+            },
+            {
+                word: "olive oil",
+                pos: "n.",
+                meaning: "橄欖油",
+                extension: "<strong>extra virgin olive oil</strong> (特級初榨橄欖油) / <strong>olive</strong> (橄欖)",
+                extExample: "Drizzle some <strong>extra virgin olive oil</strong> over the salad. (在沙拉上淋一些特級初榨橄欖油。)",
+                antonym: "N/A (其他種類的油)",
+                example: "The Mediterranean diet heavily relies on <strong>olive oil</strong> as a primary fat source.<br><span class='zh-text'>地中海飲食嚴重依賴橄欖油作為主要的脂肪來源。</span>",
+                spellingTip: "o-l-i-v-e (注意中間是 i，結尾是 e)；oil 是 o-i-l。不要拼成 olive oyl (這是大力水手裡的名字)。",
+                collocation: "a bottle of <strong>olive oil</strong> (一瓶橄欖油) / drizzle with <strong>olive oil</strong> (淋上橄欖油)"
+            },
+            {
+                word: "ruin someone's career",
+                pos: "v. phr.",
+                meaning: "毀掉某人的事業；斷送(某人)的前程",
+                extension: "<strong>ruin</strong> (v. 毀壞 / n. 廢墟) / <strong>career-ending</strong> (adj. 終結職業生涯的)",
+                extExample: "The scandal was <strong>career-ending</strong> for the politician. (這起醜聞終結了那位政治家的職業生涯。)",
+                antonym: "build a career (建立事業) / boost a career (促進事業發展)",
+                example: "A single mistake in the laboratory could <strong>ruin someone's career</strong> forever.<br><span class='zh-text'>實驗室裡的一個錯誤可能永遠毀掉一個人的事業。</span>",
+                spellingTip: "ru<strong>in</strong> (注意是 u 不是 o，不要拼成 roin)；career 有兩個 e (care-er)，不要跟 carrier (承運人/攜帶者) 搞混。",
+                collocation: "<strong>ruin</strong> his reputation (毀壞他的名聲) / a successful <strong>career</strong> (成功的事業)"
+            }
+        ];
+
+        const container = document.getElementById('flashcard-container');
+
+        vocabularyData.forEach((item, index) => {
+            // 創建卡片容器
+            const cardContainer = document.createElement('div');
+            cardContainer.className = 'card-container';
+            
+            // 點擊翻轉事件
+            cardContainer.addEventListener('click', () => {
+                cardContainer.classList.toggle('is-flipped');
+            });
+
+            // 創建卡片 HTML 結構
+            cardContainer.innerHTML = `
+                <div class="card">
+                    <!-- 正面 -->
+                    <div class="card-face card-front">
+                        <div class="word-title">${item.word}</div>
+                        <div class="pos-tag">${item.pos}</div>
+                        <div class="meaning">${item.meaning}</div>
+                        <button class="pronounce-btn" onclick="event.stopPropagation(); speakWord('${item.word.replace(/'/g, "\\'")}')">
+                            🔊 發音
+                        </button>
+                        <div class="flip-hint">點擊卡片查看詳細資訊 👆</div>
+                    </div>
+
+                    <!-- 背面 -->
+                    <div class="card-face card-back">
+                        <h3 class="back-word">${item.word}</h3>
+                        
+                        <div class="info-section">
+                            <span class="label label-ext">擴展/延伸單字</span>
+                            <p class="content-text">${item.extension}<br><span class="en-text">例: ${item.extExample}</span></p>
+                        </div>
+
+                        <div class="info-section">
+                            <span class="label label-anto">反義詞</span>
+                            <p class="content-text">${item.antonym}</p>
+                        </div>
+
+                        <div class="info-section">
+                            <span class="label label-ex">例句</span>
+                            <p class="content-text en-text">${item.example}</p>
+                        </div>
+
+                        <div class="info-section">
+                            <span class="label label-spell">易錯拼寫點</span>
+                            <p class="content-text">${item.spellingTip}</p>
+                        </div>
+
+                        <div class="info-section">
+                            <span class="label label-coll">常見搭配詞</span>
+                            <p class="content-text">${item.collocation}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(cardContainer);
+        });
+
+        // 語音發音功能 (使用 Web Speech API)
+        function speakWord(text) {
+            if ('speechSynthesis' in window) {
+                // 取消當前正在播放的語音
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US'; // 設定為美式英語
+                utterance.rate = 0.9; // 稍微調慢速度以便聽清楚
+                
+                // 嘗試尋找英文語音
+                const voices = window.speechSynthesis.getVoices();
+                const enVoice = voices.find(voice => voice.lang.includes('en-'));
+                if (enVoice) {
+                    utterance.voice = enVoice;
+                }
+
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("抱歉，您的瀏覽器不支援語音發音功能。");
+            }
+        }
+
+        // 某些瀏覽器需要異步加載語音包
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => {
+                window.speechSynthesis.getVoices();
+            };
+        }
+    </script>
+</body>
+</html>
